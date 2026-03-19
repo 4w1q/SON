@@ -5,8 +5,8 @@ import json
 import os
 from datetime import datetime, timedelta
 import asyncio
+from flask import Flask
 import threading
-from http.server import HTTPServer, BaseHTTPRequestHandler
 
 # ============================================================
 # AYARLAR - Kendi sunucuna göre düzenle
@@ -46,21 +46,17 @@ tree = bot.tree
 
 
 # ════════════════════════════════════════════════════════════
-# KEEP ALIVE — http.server (Flask gerektirmez)
+# KEEP ALIVE — Flask
 # ════════════════════════════════════════════════════════════
 
-class _Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"Bot calisıyor!")
+app = Flask(__name__)
 
-    def log_message(self, format, *args):
-        pass  # Konsol kirliliğini önler
+@app.route("/")
+def home():
+    return "Bot çalışıyor!"
 
 def keep_alive():
-    server = HTTPServer(("0.0.0.0", 8080), _Handler)
-    t = threading.Thread(target=server.serve_forever)
+    t = threading.Thread(target=lambda: app.run(host="0.0.0.0", port=8080))
     t.daemon = True
     t.start()
 
